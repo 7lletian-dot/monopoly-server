@@ -28,11 +28,11 @@ import { PeerServer } from "peer";
 async function bootstrap() {
 	try {
 		await AppDataSource.initialize().then(() => {
-			serverLog(`${chalk.bold.bgGreen(" 数据库连接成功 ")}`);
+			serverLog(`${chalk.bold.bgGreen(" 鏁版嵁搴撹繛鎺ユ垚鍔?")}`);
 		});
 
 		const publicKey = await getPublicKey();
-		serverLog(`${chalk.bold.bgGreen(" 用户服务器连接成功 ")}`);
+		serverLog(`${chalk.bold.bgGreen(" 鐢ㄦ埛鏈嶅姟鍣ㄨ繛鎺ユ垚鍔?")}`);
 
 		const app = express();
 
@@ -40,7 +40,13 @@ async function bootstrap() {
 
 		app.use("/static", express.static("public"));
 
-		app.use(roleValidation); //身份验证
+		app.get("/health", (req, res) => {
+			// 鍦ㄨ繖閲岃繘琛屾湇鍔＄殑鍋ュ悍妫€鏌ワ紝杩斿洖閫傚綋鐨勫搷搴?
+			// 涓轰簡閰嶅悎docker-compose鎸夐『搴忓惎鍔?
+			res.status(200).send("OK");
+		});
+
+		app.use(roleValidation); //韬唤楠岃瘉
 
 		app.use(bodyParser.json());
 
@@ -57,23 +63,17 @@ async function bootstrap() {
 		app.use("/music", routerMusic);
 		app.use("/room-router", roomRouter);
 
-		app.get("/health", (req, res) => {
-			// 在这里进行服务的健康检查，返回适当的响应
-			// 为了配合docker-compose按顺序启动
-			res.status(200).send("OK");
-		});
-
 		app.use(handleError);
 
 		app.listen(__APIPORT__, () => {
-			serverLog(`${chalk.bold.bgGreen(` API服务启动成功 ${__APIPORT__}端口`)}`);
+			serverLog(`${chalk.bold.bgGreen(` API鏈嶅姟鍚姩鎴愬姛 ${__APIPORT__}绔彛`)}`);
 		});
 
 		const peerServer = PeerServer({ port: __ICE_SERVER_PORT__ }, () => {
-			serverLog(`${chalk.bold.bgGreen(` ICE服务启动成功 ${__ICE_SERVER_PORT__}端口`)}`);
+			serverLog(`${chalk.bold.bgGreen(` ICE鏈嶅姟鍚姩鎴愬姛 ${__ICE_SERVER_PORT__}绔彛`)}`);
 		});
 	} catch (e: any) {
-		serverLog(`${chalk.bold.bgRed(` 服务器出错: `)}`, "error");
+		serverLog(`${chalk.bold.bgRed(` 鏈嶅姟鍣ㄥ嚭閿? `)}`, "error");
 		console.log(e);
 	}
 }
@@ -82,5 +82,5 @@ bootstrap();
 
 const handleError: ErrorRequestHandler = (err, req, res, next) => {
 	console.error(err.stack);
-	res.status(500).send(`服务器错误:${err.message}`);
+	res.status(500).send(`鏈嶅姟鍣ㄩ敊璇?${err.message}`);
 };
