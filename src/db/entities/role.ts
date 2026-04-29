@@ -17,6 +17,12 @@ export class Role {
   @Column({ type: 'varchar', nullable: false})
   color: string
 
+  @Column({ type: 'text', nullable: true})
+  description?: string
+
+  @Column({ type: 'varchar', nullable: true})
+  portraitUrl?: string
+
 	@CreateDateColumn({
 		name: "create_time",
 		nullable: true,

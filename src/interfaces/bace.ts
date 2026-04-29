@@ -48,6 +48,8 @@ export interface Role {
     roleName: string;
     fileName: string;
     color: string;
+    description?: string;
+    portraitUrl?: string;
 }
 
 export interface MapItem {
